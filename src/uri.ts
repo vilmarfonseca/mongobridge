@@ -4,18 +4,18 @@ export function isMongoUri(s: string): boolean {
   return s.startsWith("mongodb://") || s.startsWith("mongodb+srv://");
 }
 
-export function uriWithoutDb(uri: string, db: string): string {
+export function uriWithoutDb(uri: string, _db?: string): string {
   uri = uri.replace(/\/$/, "");
-  if (!db || !uri.includes(`/${db}`)) return uri;
   const queryIdx = uri.indexOf("?");
   const pathPart = queryIdx === -1 ? uri : uri.slice(0, queryIdx);
   const queryPart = queryIdx === -1 ? "" : uri.slice(queryIdx);
   const protoEnd = pathPart.indexOf("://");
-  const lastSlash = pathPart.lastIndexOf("/");
-  if (protoEnd !== -1 && lastSlash > protoEnd + 2) {
-    return pathPart.slice(0, lastSlash) + queryPart;
-  }
-  return uri;
+  if (protoEnd === -1) return uri;
+  const afterProto = pathPart.slice(protoEnd + 3);
+  const slashIdx = afterProto.indexOf("/");
+  if (slashIdx === -1) return pathPart + queryPart;
+  const hostPart = afterProto.slice(0, slashIdx);
+  return pathPart.slice(0, protoEnd + 3) + hostPart + queryPart;
 }
 
 export function uriWithDb(uri: string, db: string): string {
