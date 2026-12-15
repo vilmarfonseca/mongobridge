@@ -152,7 +152,7 @@ export function parseArgs(argv: string[]): Options {
   const db = getDbName();
   if (!db) {
     console.error(
-      "Error: set MONGOBRIDGE_DB in .env (or MONGOBRIDGE_DEFAULT_DB / MONGO_DB_NAME).",
+      "Error: set MONGOBRIDGE_DB in your env file (run `mongobridge generate:env` to create one).",
     );
     process.exit(1);
   }

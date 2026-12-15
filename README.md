@@ -59,12 +59,11 @@ Never commit `.env`; it usually contains secrets.
 | Variable | Purpose |
 |----------|---------|
 | **`MONGOBRIDGE_DB`** | **Required.** MongoDB database name used for every command (not passed on the CLI) |
-| `MONGOBRIDGE_DEFAULT_DB`, `MONGO_DB_NAME` | Optional aliases for `MONGOBRIDGE_DB` if you already use one of these names |
-| `MONGO_LOCAL_URI` | `local` (default target for `pull`, default source for `push`) |
-| `MONGO_ATLAS_URI` | `atlas` (default source for `pull`, default target for `push`) |
-| `MONGO_REMOTE_URI` | `remote` (same role as `atlas` if you prefer the name) |
-| `MONGO_STAGING_DB_URL` | `staging` |
-| `MONGO_PRODUCTION_DB_URL` | `production` |
+| `MONGOBRIDGE_LOCAL_URI` | Address for the `local` profile (default target for `pull`, default source for `push`) |
+| `MONGOBRIDGE_STAGING_URI` | Address for the `staging` profile |
+| `MONGOBRIDGE_PRODUCTION_URI` | Address for the `production` profile |
+
+These four are the only variables `mongobridge` reads.
 
 Connection strings can include auth and options; the tool strips an embedded database path when needed and uses **`MONGOBRIDGE_DB`** as the database name for `mongodump` / `mongorestore`.
 
@@ -72,7 +71,7 @@ Connection strings can include auth and options; the tool strips an embedded dat
 
 For **`--from`**, **`--to`**, and the profile in **`profile:command`**, you can use:
 
-- A **profile** name: `local`, `atlas`, `remote`, `staging`, `production` (resolved from the table above)
+- A **profile** name: `local`, `staging`, `production` (resolved from the table above)
 - A full **`mongodb://`** or **`mongodb+srv://`** URI passed via **`--from`** or **`--to`** to override the profile on that side
 
 The profile in **`profile:command`** must be a single token without `:` (so it cannot be a literal `mongodb://…` string). To target a one-off URI, use a placeholder name and override, e.g. **`x:pull --from 'mongodb+srv://…'`**.
@@ -119,7 +118,7 @@ mongobridge production:push --yes
 mongobridge production:pull -c users -c posts
 
 # Override target profile
-mongobridge production:pull --to otherprofile
+mongobridge production:pull --to staging
 
 # Export with optional output directory
 mongobridge staging:export --out ./backups

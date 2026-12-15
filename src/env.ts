@@ -26,27 +26,26 @@ export function loadDotenv(): void {
   if (fs.existsSync(home)) dotenv.config({ path: home });
 }
 
+export const DB_ENV_VAR = "MONGOBRIDGE_DB";
+
+export const PROFILE_ENV_VARS: Record<string, string> = {
+  local: "MONGOBRIDGE_LOCAL_URI",
+  staging: "MONGOBRIDGE_STAGING_URI",
+  production: "MONGOBRIDGE_PRODUCTION_URI",
+};
+
+export function profileEnvVar(name: string): string | undefined {
+  const key = name.toLowerCase();
+  return Object.hasOwn(PROFILE_ENV_VARS, key)
+    ? PROFILE_ENV_VARS[key]
+    : undefined;
+}
+
 export function resolveProfile(name: string): string | undefined {
-  const env = process.env;
-  switch (name.toLowerCase()) {
-    case "local":
-      return env.MONGO_LOCAL_URI;
-    case "atlas":
-    case "remote":
-      return env.MONGO_ATLAS_URI || env.MONGO_REMOTE_URI;
-    case "staging":
-      return env.MONGO_STAGING_DB_URL;
-    case "production":
-      return env.MONGO_PRODUCTION_DB_URL;
-    default:
-      return undefined;
-  }
+  const envVar = profileEnvVar(name);
+  return envVar ? process.env[envVar] || undefined : undefined;
 }
 
 export function getDbName(): string | undefined {
-  return (
-    process.env.MONGOBRIDGE_DB ||
-    process.env.MONGOBRIDGE_DEFAULT_DB ||
-    process.env.MONGO_DB_NAME
-  );
+  return process.env[DB_ENV_VAR] || undefined;
 }

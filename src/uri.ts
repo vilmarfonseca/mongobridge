@@ -1,4 +1,4 @@
-import { resolveProfile } from "./env";
+import { PROFILE_ENV_VARS, profileEnvVar, resolveProfile } from "./env";
 
 export function isMongoUri(s: string): boolean {
   return s.startsWith("mongodb://") || s.startsWith("mongodb+srv://");
@@ -26,8 +26,11 @@ export function resolveUriArg(spec: string): string {
   if (isMongoUri(spec)) return spec;
   const u = resolveProfile(spec);
   if (!u) {
+    const envVar = profileEnvVar(spec);
     console.error(
-      `Error: unknown profile or empty URI for '${spec}'. Set the matching env var or pass a full URI.`,
+      envVar
+        ? `Error: profile '${spec}' has no address. Set ${envVar} in your env file or pass a full URI.`
+        : `Error: unknown profile '${spec}'. Use one of ${Object.keys(PROFILE_ENV_VARS).join(", ")} or pass a full URI with --from / --to.`,
     );
     process.exit(1);
   }

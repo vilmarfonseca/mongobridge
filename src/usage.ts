@@ -12,7 +12,7 @@ Commands (first argument must be profile:command):
   <profile>:drop          Drop collections ON profile (requires -c / --collections / --file)
   generate:env            Create .env.mongobridge template in current folder
 
-  <profile> is a name from your env (production, staging, atlas, local, …). To use a raw mongodb:// or
+  <profile> is one of local, staging, production. To use a raw mongodb:// or
   mongodb+srv:// URI, pick any placeholder profile and override with --from or --to (see examples).
 
 Global options:
@@ -33,15 +33,17 @@ Global options:
   -h, --help             Show help
 
 Environment:
-  MONGOBRIDGE_DB         Required: MongoDB database name (aliases: MONGOBRIDGE_DEFAULT_DB, MONGO_DB_NAME)
-  MONGO_LOCAL_URI, MONGO_ATLAS_URI (or MONGO_REMOTE_URI), MONGO_STAGING_DB_URL, MONGO_PRODUCTION_DB_URL
+  MONGOBRIDGE_DB               Required: MongoDB database name
+  MONGOBRIDGE_LOCAL_URI        Address for the local profile
+  MONGOBRIDGE_STAGING_URI      Address for the staging profile
+  MONGOBRIDGE_PRODUCTION_URI   Address for the production profile
 
 Examples:
   mongobridge production:pull
   mongobridge production:push --yes
   mongobridge staging:export --out ./backups
-  mongobridge atlas:export -c users --with-versions
+  mongobridge production:export -c users --with-versions
   mongobridge production:import ./backups/mongodb_exports_20260101_myapp_remote
-  mongobridge production:pull --to otherprofile
+  mongobridge production:pull --to staging
   mongobridge x:pull --from 'mongodb+srv://user:pass@cluster.example.net'`);
 }
